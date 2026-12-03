@@ -72,10 +72,17 @@ export function isMaximized(win) {
  * @returns {boolean}
  */
 export function isConstrained(win) {
-    if (_hasNewMaximizeAPI)
+    if (_hasNewMaximizeAPI) {
+        // is_maximized() is only true for a full maximize.  The flags getter
+        // (GNOME 49+) also reports horizontal-only / vertical-only state.
+        // Compare against 0 rather than the enum's NONE member, which only
+        // exists on GNOME 51+.
+        if (typeof win.get_maximize_flags === 'function')
+            return win.get_maximize_flags() !== 0;
         return win.is_maximized();
-    else
+    } else {
         return win[_LEGACY_GET_KEY]() !== _legacyFlags.NONE;
+    }
 }
 
 /**
@@ -96,7 +103,7 @@ export function isResizeGrab(grabOp) {
  * @returns {Meta.WindowActor[]}
  */
 export function getWindowActors() {
-    if (SHELL_VERSION >= 48)
+    if (typeof global.compositor?.get_window_actors === 'function')
         return global.compositor.get_window_actors();
     else
         return global.get_window_actors();
