@@ -13,7 +13,7 @@ import {Tree, NodeType, SplitDirection} from './tree.js';
 import {computeLayout, computeNodeRect, findNeighborInDirection} from './layout.js';
 import * as MasterLayout from './masterLayout.js';
 import {moveWindowToMonitor, focusOnAdjacentMonitor} from '../util/monitorUtils.js';
-import {shouldTile} from '../util/windowFilters.js';
+import {shouldTile, isHelperSized} from '../util/windowFilters.js';
 import {unmaximizeWindow, isMaximized, isConstrained, isResizeGrab} from '../util/compat.js';
 import {SignalManager} from '../util/signalManager.js';
 import {animateWindow, snapWindow} from '../util/animator.js';
@@ -1056,6 +1056,9 @@ export class TilingManager {
         if (!shouldTile(metaWindow, floatList))
             return;
         if (this._floatingWindows.has(metaWindow))
+            return;
+        // Gone again already, or a 1x1 helper surface — nothing to tile.
+        if (!metaWindow.get_compositor_private() || isHelperSized(metaWindow))
             return;
 
         const ws = metaWindow.get_workspace();
